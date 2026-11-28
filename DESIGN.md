@@ -31,8 +31,26 @@ band). Everything else stays on Google Sans Flex.
   compact and medium, fully rounded panel at 840dp+.
 - Sun (`MaterialShapes.Sunny`): `primary` with `onPrimary` text.
 - Progress wave: `onPrimaryContainer`; track: `surfaceBright`.
-- Week: Sunny shapes; goal met `primary`, today `primaryContainer`, partial
-  `secondaryContainer`, empty `surfaceContainerHigh`.
+- Week: follows the day-status rule below (being aligned in the consistency
+  pass; the current Today board still uses Sunny for every state).
+
+**Day-status rule (shared by Today's week and You's calendar):** shape and color
+both encode the state, so it survives any wallpaper palette.
+
+- Goal met: `MaterialShapes.Sunny`, `primary` / `onPrimary`. Only a met goal
+  earns the sun.
+- In progress (today): `MaterialShapes.SoftBurst`, `primaryContainer` with a
+  2dp `primary` ring.
+- Short of goal: circle, `secondaryContainer` / `onSecondaryContainer`.
+- No fast: the number alone, no shape.
+
+**Approved direction for You:** "Month band · shape = status"
+(`design/you.explore.kt`). Same band as Today (`primaryContainer`, Fraunces
+title, month totals as Fraunces numbers), then the month calendar with the
+day-status rule, hours under each day, and a legend. Day detail is a bottom
+sheet on compact and a side panel from 840dp: a Sunny badge, segmented rows
+(Started / Ended / Goal) with `secondaryContainer` icon circles, and delete in
+`error`.
 
 **Adaptation:** single column under the band with a navigation rail from 600dp,
 two panes (band beside details and recent fasts) from 840dp.
