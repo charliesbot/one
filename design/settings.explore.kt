@@ -171,10 +171,10 @@ private fun ReminderControls(modifier: Modifier = Modifier) {
 // tonight's suggested start time. Everything else is quiet segmented rows below.
 
 @Composable
-private fun ReminderBand(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(bottomStart = 48.dp, bottomEnd = 48.dp)) {
+private fun ReminderBand(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(bottomStart = 48.dp, bottomEnd = 48.dp), showTitle: Boolean = true) {
   Surface(color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shape = shape, modifier = modifier) {
     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-      Text("Settings", style = soft.merge(MaterialTheme.typography.headlineMedium), modifier = Modifier.semantics { heading() })
+      if (showTitle) Text("Settings", style = soft.merge(MaterialTheme.typography.headlineMedium), modifier = Modifier.semantics { heading() })
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         ReminderSun(72.dp)
         Column {
@@ -195,12 +195,26 @@ private fun ReminderBand(modifier: Modifier = Modifier, shape: Shape = RoundedCo
 }
 
 @Composable
-private fun BandSettings() {
+private fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
+  Text(text, style = soft.merge(MaterialTheme.typography.headlineMedium), modifier = modifier.semantics { heading() })
+}
+
+// card = true: Today keeps the only full-bleed band; here the hero is an inset 32dp card
+// under a plain Fraunces title on the surface.
+@Composable
+private fun BandSettings(card: Boolean = false) {
   SettingsShell { w ->
     if (w >= 744.dp) {
       Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopEnd) {
-          ReminderBand(Modifier.widthIn(max = 420.dp).fillMaxWidth(), shape = RoundedCornerShape(48.dp))
+          if (card) {
+            Column(Modifier.widthIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+              ScreenTitle("Settings", Modifier.padding(start = 8.dp))
+              ReminderBand(Modifier.fillMaxWidth(), shape = RoundedCornerShape(32.dp), showTitle = false)
+            }
+          } else {
+            ReminderBand(Modifier.widthIn(max = 420.dp).fillMaxWidth(), shape = RoundedCornerShape(48.dp))
+          }
         }
         Box(Modifier.weight(1f).fillMaxHeight()) {
           Column(Modifier.widthIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -211,7 +225,14 @@ private fun BandSettings() {
       }
     } else {
       Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        ReminderBand(Modifier.fillMaxWidth())
+        if (card) {
+          Column(Modifier.widthIn(max = 420.dp).padding(horizontal = 16.dp).padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ScreenTitle("Settings", Modifier.padding(start = 8.dp))
+            ReminderBand(Modifier.fillMaxWidth(), shape = RoundedCornerShape(32.dp), showTitle = false)
+          }
+        } else {
+          ReminderBand(Modifier.fillMaxWidth())
+        }
         Column(Modifier.widthIn(max = 420.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
           ReminderControls(Modifier.padding(top = 8.dp))
           OtherGroups()
@@ -263,5 +284,6 @@ private fun QuietSettings() {
 val preview =
   designBoard(name = "ONE — Settings", seed = 0xFFB4653AL, variant = PaletteVariant.TonalSpot, brandFont = BundledFont.GoogleSansFlex) {
     direction("Reminder band") { screen("settings") { BandSettings() } }
+    direction("Reminder card") { screen("settings") { BandSettings(card = true) } }
     direction("Quiet list") { screen("settings") { QuietSettings() } }
   }

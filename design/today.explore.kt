@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -196,6 +197,7 @@ private fun RecentFasts(modifier: Modifier = Modifier) {
       SegmentedListItem(
         onClick = {},
         shapes = ListItemDefaults.segmentedShapes(index = i, count = recent.size),
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         trailingContent = { Text(dur, style = numerals.merge(MaterialTheme.typography.titleMedium)) },
       ) { Text(day) }
     }
@@ -438,17 +440,27 @@ private fun SunWeek(modifier: Modifier = Modifier) {
     SectionTitle("This week")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
       week.forEach { d ->
+        // Day-status rule (DESIGN.md): met = Sunny primary, today = ringed SoftBurst,
+        // short = circle secondaryContainer, nothing = no shape.
         val met = (d.hours ?: 0) >= 16
+        val shape = when {
+          met -> MaterialShapes.Sunny.toShape()
+          d.today -> MaterialShapes.SoftBurst.toShape()
+          else -> CircleShape
+        }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
           Box(
-            Modifier.size(32.dp).clip(MaterialShapes.Sunny.toShape()).background(
-              when {
-                met -> MaterialTheme.colorScheme.primary
-                d.today -> MaterialTheme.colorScheme.primaryContainer
-                d.hours != null -> MaterialTheme.colorScheme.secondaryContainer
-                else -> MaterialTheme.colorScheme.surfaceContainerHigh
-              }
-            ),
+            Modifier.size(32.dp)
+              .then(if (d.today && !met) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
+              .clip(shape)
+              .then(
+                when {
+                  met -> Modifier.background(MaterialTheme.colorScheme.primary)
+                  d.today -> Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                  d.hours != null -> Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
+                  else -> Modifier
+                }
+              ),
             contentAlignment = Alignment.Center,
           ) {
             if (met) SymbolIcon("check", size = 18.dp, tint = MaterialTheme.colorScheme.onPrimary)
@@ -470,6 +482,7 @@ private fun SunDetails(fasting: Boolean) {
       SegmentedListItem(
         onClick = {},
         shapes = ListItemDefaults.segmentedShapes(index = i, count = rows.size),
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = {
           Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
             SymbolIcon(icon, tint = MaterialTheme.colorScheme.onSecondaryContainer)

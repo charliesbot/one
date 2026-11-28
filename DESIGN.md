@@ -28,11 +28,15 @@ band). Everything else stays on Google Sans Flex.
 (`design/today.explore.kt`, direction "Sunrise dial"). Token map for the hero:
 
 - Band: `primaryContainer` / `onPrimaryContainer`, 48dp bottom corners on
-  compact and medium, fully rounded panel at 840dp+.
+  compact and medium, fully rounded panel at 840dp+. The full-bleed band is
+  Today's alone: it is the app's one emphasized screen. Other tabs use a plain
+  title plus a hero card (below). The band is a custom container, not a top
+  app bar: status-bar icon color must match it under edge-to-edge, the title
+  needs heading semantics, and screen actions would need a real app bar.
 - Sun (`MaterialShapes.Sunny`): `primary` with `onPrimary` text.
 - Progress wave: `onPrimaryContainer`; track: `surfaceBright`.
-- Week: follows the day-status rule below (being aligned in the consistency
-  pass; the current Today board still uses Sunny for every state).
+- Week: follows the day-status rule below; days with no fast (including
+  future days) show only their label.
 
 **Day-status rule (shared by Today's week and You's calendar):** shape and color
 both encode the state, so it survives any wallpaper palette.
@@ -44,16 +48,21 @@ both encode the state, so it survives any wallpaper palette.
 - Short of goal: circle, `secondaryContainer` / `onSecondaryContainer`.
 - No fast: the number alone, no shape.
 
-**Approved direction for You:** "Month band · shape = status"
-(`design/you.explore.kt`). Same band as Today (`primaryContainer`, Fraunces
-title, month totals as Fraunces numbers), then the month calendar with the
+**Hero card (You, Settings):** a plain Fraunces `headlineMedium` screen title
+on the surface, then an inset `primaryContainer` / `onPrimaryContainer` card
+with 32dp corners holding the screen's one hero. 16dp side margins on
+compact; on 840dp+ the title sits above the card in the left pane.
+
+**Approved direction for You:** "Month card"
+(`design/you.explore.kt`). Hero card with the month totals as Fraunces numbers
+("November so far"), then the month calendar with the
 day-status rule, hours under each day, and a legend. Day detail is a bottom
 sheet on compact and a side panel from 840dp: a Sunny badge, segmented rows
 (Started / Ended / Goal) with `secondaryContainer` icon circles, and delete in
 `error`.
 
-**Approved direction for Settings:** "Reminder band"
-(`design/settings.explore.kt`). The band holds tonight's suggested start time:
+**Approved direction for Settings:** "Reminder card"
+(`design/settings.explore.kt`). The hero card holds tonight's suggested start time:
 a Sunny `primary` badge with an alarm icon, the time in Fraunces, the
 reasoning, and the smart-reminders switch. Below it, titled groups (Reminder
 timing, Notifications, Your data, About). Calculation mode uses connected toggle
@@ -62,8 +71,7 @@ buttons.
 **Rows:** settings and detail rows are `SegmentedListItem` on a
 `surfaceContainer` container, matching the shipped grouped tiles. Leading icons
 sit in 40dp `secondaryContainer` circles. Section titles use `titleMedium` on
-`onSurface`. Applying the container everywhere (Today's details included) is
-part of the consistency pass.
+`onSurface`. Today's details and recent fasts use it too.
 
 **Approved overlays** (`design/overlays.explore.kt`, direction "Goal tiles"):
 

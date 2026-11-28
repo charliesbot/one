@@ -258,11 +258,11 @@ private fun Metric(value: String, label: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun MonthBand(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(bottomStart = 48.dp, bottomEnd = 48.dp)) {
+private fun MonthBand(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(bottomStart = 48.dp, bottomEnd = 48.dp), showTitle: Boolean = true) {
   Surface(color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shape = shape, modifier = modifier) {
     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
       Column {
-        Text("You", style = soft.merge(MaterialTheme.typography.headlineMedium), modifier = Modifier.semantics { heading() })
+        if (showTitle) Text("You", style = soft.merge(MaterialTheme.typography.headlineMedium), modifier = Modifier.semantics { heading() })
         Text("November so far", style = MaterialTheme.typography.titleMedium)
       }
       Row(Modifier.fillMaxWidth()) {
@@ -284,14 +284,26 @@ private fun BandCalendar(modifier: Modifier = Modifier, selected: Int? = null) {
 }
 
 @Composable
-private fun BandYou() {
+private fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
+  Text(text, style = soft.merge(MaterialTheme.typography.headlineMedium), modifier = modifier.semantics { heading() })
+}
+
+// card = true: Today keeps the only full-bleed band; here the hero is an inset 32dp card
+// under a plain Fraunces title on the surface.
+@Composable
+private fun BandYou(card: Boolean = false) {
   YouShell { w ->
     if (w >= 744.dp) {
       // Expanded: band + calendar beside the selected day's detail.
       Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopEnd) {
-          Column(Modifier.widthIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            MonthBand(Modifier.fillMaxWidth(), shape = RoundedCornerShape(48.dp))
+          Column(Modifier.widthIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            if (card) {
+              ScreenTitle("You", Modifier.padding(start = 8.dp))
+              MonthBand(Modifier.fillMaxWidth(), shape = RoundedCornerShape(32.dp), showTitle = false)
+            } else {
+              MonthBand(Modifier.fillMaxWidth(), shape = RoundedCornerShape(48.dp))
+            }
             BandCalendar(Modifier.padding(horizontal = 8.dp), selected = SELECTED)
           }
         }
@@ -303,7 +315,14 @@ private fun BandYou() {
       }
     } else {
       Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        MonthBand(Modifier.fillMaxWidth())
+        if (card) {
+          Column(Modifier.widthIn(max = 520.dp).padding(horizontal = 16.dp).padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ScreenTitle("You", Modifier.padding(start = 8.dp))
+            MonthBand(Modifier.fillMaxWidth(), shape = RoundedCornerShape(32.dp), showTitle = false)
+          }
+        } else {
+          MonthBand(Modifier.fillMaxWidth())
+        }
         BandCalendar(Modifier.widthIn(max = 520.dp).padding(horizontal = 16.dp).padding(bottom = 16.dp))
       }
     }
@@ -386,6 +405,9 @@ val preview =
     direction("Month band") {
       screen("month") { BandYou() }
       overlay("day", screen = "month") { DaySheet() }
+    }
+    direction("Month card") {
+      screen("month") { androidx.compose.runtime.CompositionLocalProvider(LocalShapeCoded provides true) { BandYou(card = true) } }
     }
     direction("Month band · shape = status") {
       screen("month") { androidx.compose.runtime.CompositionLocalProvider(LocalShapeCoded provides true) { BandYou() } }
