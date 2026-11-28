@@ -98,9 +98,13 @@ categories it would merge neighboring slots). Goal colors appear only on goal
 surfaces: goal tiles, hour badges, custom-goal swatches. Never on app chrome.
 Selection: the tile keeps its `container` fill and gains a 3dp ring in the
 goal's own strong `color` on the tile edge (drawn inside, no gap), plus a
-Sunny check (`color` badge, `onColor` check). Never a black/`onSurface` ring. The port stores
-a slot index instead of a hex color, maps existing custom-goal colors to the
-nearest slot, and syncs the slot to the watch. The preview kit can't paint
+Sunny check (`color` badge, `onColor` check). Never a black/`onSurface` ring. Storage and sync
+stay as they are: goals keep their `colorHex` seed (the 12 slots are the
+predefined seeds and the offered swatches; older custom colors still work as
+seeds), so no migration and no phone/watch version skew. Roles come from
+Material Components' `MaterialColors.getColorRoles(seed, isLightTheme)`
+(`accent`/`onAccent`, `accentContainer`/`onAccentContainer`), already a `:core`
+dependency. The preview kit can't paint
 arbitrary hues, so boards stand in with the theme's hue families.
 
 **Adaptation:** single column under the band with a navigation rail from 600dp,
