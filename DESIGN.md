@@ -65,5 +65,35 @@ sit in 40dp `secondaryContainer` circles. Section titles use `titleMedium` on
 `onSurface`. Applying the container everywhere (Today's details included) is
 part of the consistency pass.
 
+**Approved overlays** (`design/overlays.explore.kt`, direction "Goal tiles"):
+
+- Goal sheet: 3-column grid of goal tiles in each goal's `container` color,
+  hours in Fraunces, a "New goal" tile in `surfaceContainerHighest`, and a 56dp
+  Save button.
+- Custom goal form: a Sunny in the chosen color showing the duration, a name
+  field, Days/Hours stepper rows, 12 hue-slot swatches (chosen one is a
+  Sunny), Save, and Delete in `error`.
+- Start time: Yesterday/Today connected toggles, `TimeInput` (no clock dial),
+  a summary row with the resulting elapsed time and goal time, and Save.
+- Rows and containers inside sheets use `surfaceContainerHigh`, one step above
+  the sheet.
+- Known issue: the full check flags something inside the stock `TimeInput` in
+  dark mode at 2.12:1 (needs 3:1); verify on device during the port.
+
+**Goal colors (fixed hue slots):** every goal, predefined or custom, owns
+one of 12 hue slots spaced 30° apart. The hue is fixed and never follows the
+wallpaper, so a goal is always recognizable (16:8 green, Circadian blue, and
+so on). Only the tones adapt: each slot seeds its own TonalSpot palette for the
+current light/dark mode (`color`/`onColor`, `container`/`onContainer`), so
+contrast is always correct. No harmonizing toward the wallpaper (with 12
+categories it would merge neighboring slots). Goal colors appear only on goal
+surfaces: goal tiles, hour badges, custom-goal swatches. Never on app chrome.
+Selection: the tile keeps its `container` fill and gains a 3dp ring in the
+goal's own strong `color` on the tile edge (drawn inside, no gap), plus a
+Sunny check (`color` badge, `onColor` check). Never a black/`onSurface` ring. The port stores
+a slot index instead of a hex color, maps existing custom-goal colors to the
+nearest slot, and syncs the slot to the watch. The preview kit can't paint
+arbitrary hues, so boards stand in with the theme's hue families.
+
 **Adaptation:** single column under the band with a navigation rail from 600dp,
 two panes (band beside details and recent fasts) from 840dp.
