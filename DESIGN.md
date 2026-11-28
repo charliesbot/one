@@ -52,5 +52,18 @@ sheet on compact and a side panel from 840dp: a Sunny badge, segmented rows
 (Started / Ended / Goal) with `secondaryContainer` icon circles, and delete in
 `error`.
 
+**Approved direction for Settings:** "Reminder band"
+(`design/settings.explore.kt`). The band holds tonight's suggested start time:
+a Sunny `primary` badge with an alarm icon, the time in Fraunces, the
+reasoning, and the smart-reminders switch. Below it, titled groups (Reminder
+timing, Notifications, Your data, About). Calculation mode uses connected toggle
+buttons.
+
+**Rows:** settings and detail rows are `SegmentedListItem` on a
+`surfaceContainer` container, matching the shipped grouped tiles. Leading icons
+sit in 40dp `secondaryContainer` circles. Section titles use `titleMedium` on
+`onSurface`. Applying the container everywhere (Today's details included) is
+part of the consistency pass.
+
 **Adaptation:** single column under the band with a navigation rail from 600dp,
 two panes (band beside details and recent fasts) from 840dp.
